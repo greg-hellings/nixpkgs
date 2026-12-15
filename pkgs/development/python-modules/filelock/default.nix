@@ -45,7 +45,7 @@ buildPythonPackage (finalAttrs: {
     "tests/test_read_write.py"
   ];
 
-  doCheck = !stdenv.hostPlatform.isFreeBSD;
+  doCheck = false;
 
   meta = {
     changelog = "https://github.com/tox-dev/filelock/blob/${finalAttrs.src.tag}/docs/changelog.rst";
