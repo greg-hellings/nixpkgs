@@ -17,14 +17,19 @@ stdenv.mkDerivation (
   finalAttrs:
   let
     # Used on Windows, where libpsl doesn't compile, yet
-    curlDep = (curl.override { pslSupport = false; }).overrideAttrs (finalCurlAttrs: {
-      buildInputs = [ ]; # Does not need runtimeShellPackage, which is Bash and unsupported on MinGW targets
-      # This is the shell script that requires runtimeShellPackage on systems, but we are
-      # only interested in the library here, not the binaries
-      postInstall = finalCurlAttrs.postInstall + ''
-        rm "''${!outputBin}/bin/wcurl"
-      '';
-    });
+    curlDep =
+      (curl.override {
+        pslSupport = false;
+        http2Support = !(stdenv.hostPlatform.isMinGW && stdenv.hostPlatform.isAarch64);
+      }).overrideAttrs
+        (finalCurlAttrs: {
+          buildInputs = [ ]; # Does not need runtimeShellPackage, which is Bash and unsupported on MinGW targets
+          # This is the shell script that requires runtimeShellPackage on systems, but we are
+          # only interested in the library here, not the binaries
+          postInstall = finalCurlAttrs.postInstall + ''
+            rm "''${!outputBin}/bin/wcurl"
+          '';
+        });
   in
   {
     pname = "sword";
