@@ -5809,7 +5809,8 @@ with pkgs;
     libressl_4_4
     ;
 
-  openssl = openssl_3_5;
+  openssl =
+    if stdenv.hostPlatform.isMinGW && stdenv.hostPlatform.isAarch64 then openssl_4_1 else openssl_3_5;
 
   inherit (callPackages ../development/libraries/openssl { })
     openssl_3_5
